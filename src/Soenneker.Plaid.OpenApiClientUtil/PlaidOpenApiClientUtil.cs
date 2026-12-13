@@ -18,9 +18,10 @@ public sealed class PlaidOpenApiClientUtil : IPlaidOpenApiClientUtil
 
     public PlaidOpenApiClientUtil(IPlaidOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<PlaidOpenApiClient>(async token =>
+        _client = new AsyncSingleton<PlaidOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IPlaidOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
