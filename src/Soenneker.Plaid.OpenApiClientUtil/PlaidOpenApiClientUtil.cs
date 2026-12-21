@@ -14,6 +14,7 @@ namespace Soenneker.Plaid.OpenApiClientUtil;
 /// <inheritdoc cref="IPlaidOpenApiClientUtil" />
 public sealed class PlaidOpenApiClientUtil : IPlaidOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<PlaidOpenApiClient> _client;
 
     public PlaidOpenApiClientUtil(IPlaidOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class PlaidOpenApiClientUtil : IPlaidOpenApiClientUtil
             var clientProvider = (IPlaidOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
